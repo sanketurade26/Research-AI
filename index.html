@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research AI | Navigate Research. Discover Knowledge.</title>
+    <meta name="description" content="Research AI is an AI-powered academic research assistant built using IBM watsonx Orchestrate.">
+    
+    <!-- Fonts: Inter for Apple/Linear clean typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Variables for Premium Minimalist Theme */
+        :root {
+            --bg-color: #ffffff;
+            --text-primary: #000000;
+            --text-secondary: #666666;
+            --text-muted: #999999;
+            --ibm-blue: #0f62fe;
+            --ibm-blue-light: rgba(15, 98, 254, 0.1);
+            --border-color: rgba(0, 0, 0, 0.08);
+            
+            /* Glassmorphism */
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.04);
+            --card-hover-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            
+            /* Easing for smooth Apple/Linear style animations */
+            --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Typography */
+        h1, h2, h3, h4 {
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+            font-weight: 600;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #000000 0%, #444444 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-blue {
+            background: linear-gradient(135deg, var(--ibm-blue) 0%, #001d6c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Ambient Background */
+        .ambient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 0%, rgba(15, 98, 254, 0.03) 0%, transparent 70%);
+        }
+
+        .ambient-particle {
+            position: absolute;
+            color: rgba(0, 0, 0, 0.03);
+            font-family: monospace;
+            font-size: 1.5rem;
+            user-select: none;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Layout */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        section {
+            padding: 160px 0;
+            position: relative;
+        }
+
+        .section-header {
+            margin-bottom: 80px;
+            max-width: 700px;
+        }
+
+        .section-header h2 {
+            font-size: 3.5rem;
+            margin-bottom: 24px;
+        }
+
+        .section-header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Navigation (Floating Pill) */
+        .nav-wrapper {
+            position: fixed;
+            top: 32px;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            transition: transform 0.4s var(--ease-spring);
+        }
+
+        .nav-wrapper.hide {
+            transform: translateY(-100px);
+        }
+
+        .navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 100px;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        .nav-logo {
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-btn {
+            background: var(--text-primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+            background: var(--ibm-blue);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 120px;
+            padding-bottom: 0;
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            height: 100%;
+        }
+
+        .hero-content {
+            padding-right: 40px;
+            z-index: 10;
+        }
+
+        .hero-content h1 {
+            font-size: 5.5rem;
+            margin-bottom: 32px;
+            line-height: 1.05;
+        }
+
+        .hero-content p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            margin-bottom: 48px;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .btn-large {
+            padding: 18px 36px;
+            border-radius: 100px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s var(--ease-spring);
+        }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: white;
+            border: 1px solid var(--text-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--ibm-blue);
+            border-color: var(--ibm-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(15, 98, 254, 0.2);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-primary);
+            background: rgba(0,0,0,0.02);
+        }
+
+        /* Hero Object: Knowledge Core */
+        .hero-visual {
+            position: relative;
+            width: 100%;
+            height: 700px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .knowledge-core {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+        }
+
+        .core-center {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle at 30% 30%, rgba(15, 98, 254, 0.1) 0%, rgba(15, 98, 254, 0.02) 100%);
+            border: 1px solid rgba(15, 98, 254, 0.2);
+            border-radius: 50%;
+            box-shadow: 0 0 80px rgba(15, 98, 254, 0.15), inset 0 0 40px rgba(15, 98, 254, 0.1);
+            animation: pulse 4s ease-in-out infinite alternate;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .core-center svg {
+            color: var(--ibm-blue);
+            width: 48px;
+            height: 48px;
+            opacity: 0.8;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 60px rgba(15, 98, 254, 0.1); }
+            100% { transform: scale(1.05); box-shadow: 0 0 100px rgba(15, 98, 254, 0.2); }
+        }
+
+        .orbit-ring {
+            position: absolute;
+            border: 1px dashed rgba(0, 0, 0, 0.08);
+            border-radius: 50%;
+            transform-style: preserve-3d;
+            animation: rotateOrbit var(--duration) linear infinite;
+        }
+
+        .orbit-1 { width: 320px; height: 320px; --duration: 40s; }
+        .orbit-2 { width: 500px; height: 500px; --duration: 55s; animation-direction: reverse; border: 1px solid rgba(0,0,0,0.04); }
+        .orbit-3 { width: 680px; height: 680px; --duration: 70s; border: 1px dotted rgba(15,98,254,0.15); }
+
+        @keyframes rotateOrbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .orbit-item {
+            position: absolute;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--glass-shadow);
+            color: var(--text-primary);
+            /* Keep elements upright while orbit rotates */
+            animation: counterRotate var(--duration) linear infinite;
+        }
+
+        .orbit-2 .orbit-item {
+            animation: counterRotateReverse var(--duration) linear infinite;
+        }
+
+        @keyframes counterRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+
+        @keyframes counterRotateReverse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Positioning elements on the rings */
+        .orbit-1 .item-1 { top: -24px; left: 50%; margin-left: -24px; }
+        .orbit-1 .item-2 { bottom: -24px; left: 50%; margin-left: -24px; }
+        .orbit-1 .item-3 { top: 50%; left: -24px; margin-top: -24px; }
+        
+        .orbit-2 .item-1 { top: 15%; left: 15%; margin-left: -24px; }
+        .orbit-2 .item-2 { bottom: 15%; right: 15%; margin-left: -24px; }
+        .orbit-2 .item-3 { top: 15%; right: 15%; margin-left: -24px; }
+        
+        .orbit-3 .item-1 { top: -20px; left: 50%; margin-left: -60px; padding: 12px 20px; font-weight: 500; font-size: 0.9rem; }
+        .orbit-3 .item-2 { bottom: 10%; left: 5%; margin-left: -60px; padding: 12px 20px; font-weight: 500; font-size: 0.9rem; }
+        .orbit-3 .item-3 { top: 30%; right: -30px; margin-left: -60px; padding: 12px 20px; font-weight: 500; font-size: 0.9rem; color: var(--ibm-blue); }
+
+        /* Floating Info Cards */
+        .floating-card {
+            position: absolute;
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            padding: 20px 24px;
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+            z-index: 20;
+            animation: float 6s ease-in-out infinite alternate;
+        }
+
+        .fc-1 { top: 10%; right: -20px; animation-delay: 0s; }
+        .fc-2 { bottom: 20%; left: -40px; animation-delay: -2s; }
+        .fc-3 { bottom: 5%; right: 40px; animation-delay: -4s; }
+
+        .fc-value { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.02em; }
+        .fc-label { font-size: 0.85rem; color: var(--text-secondary); font-weight: 500; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-20px); }
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: #f9fafb;
+            border: 1px solid rgba(0,0,0,0.03);
+            border-radius: 24px;
+            padding: 48px 40px;
+            transition: all 0.4s var(--ease-spring);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            background: #ffffff;
+            box-shadow: var(--card-hover-shadow);
+            transform: translateY(-8px);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 100% 0%, rgba(15, 98, 254, 0.05) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 32px;
+            color: var(--ibm-blue);
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Technology Section */
+        .tech-section {
+            background: #fafbfc;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .architecture-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 60px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .arch-node {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 24px 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .arch-node:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+            border-color: rgba(15, 98, 254, 0.3);
+        }
+
+        .arch-node.ibm-node {
+            background: var(--ibm-blue);
+            color: white;
+            border-color: var(--ibm-blue);
+        }
+
+        .arch-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .arch-node.ibm-node .arch-icon {
+            color: white;
+        }
+
+        .arch-text h3 {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .arch-text p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .arch-node.ibm-node .arch-text p {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .arch-connector {
+            width: 2px;
+            height: 24px;
+            background: linear-gradient(to bottom, var(--border-color), rgba(15, 98, 254, 0.5));
+            margin: 0 auto;
+        }
+
+        /* Research Library */
+        .library-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+
+        .paper-card {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s var(--ease-spring);
+        }
+
+        .paper-card:hover {
+            box-shadow: var(--card-hover-shadow);
+            transform: translateY(-8px);
+        }
+
+        .paper-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .paper-meta .tag {
+            background: var(--ibm-blue-light);
+            color: var(--ibm-blue);
+            padding: 6px 12px;
+            border-radius: 100px;
+        }
+
+        .paper-title {
+            font-size: 1.75rem;
+            margin-bottom: 16px;
+            line-height: 1.3;
+        }
+
+        .paper-authors {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        .paper-abstract {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 32px;
+            flex-grow: 1;
+        }
+
+        .paper-footer {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border-color);
+            padding-top: 24px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Statistics */
+        .stats-section {
+            padding: 100px 0;
+            background: var(--text-primary);
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 4rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #ffffff 0%, #a0a0a0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-item p {
+            font-size: 1.1rem;
+            color: #888888;
+        }
+
+        /* IBM Section */
+        .ibm-section {
+            background: #ffffff;
+        }
+
+        .ibm-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .ibm-card {
+            padding: 40px;
+            background: #f9fafb;
+            border-radius: 16px;
+            border: 1px solid rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+
+        .ibm-card:hover {
+            background: var(--ibm-blue-light);
+            border-color: rgba(15, 98, 254, 0.2);
+        }
+
+        .ibm-card h4 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+        }
+
+        .ibm-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 200px 0;
+            text-align: center;
+            background: radial-gradient(circle at 50% 50%, rgba(15, 98, 254, 0.05) 0%, transparent 60%);
+        }
+
+        .cta-section h2 {
+            font-size: 4.5rem;
+            margin-bottom: 40px;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 80px 0 40px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 60px;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Animations Utils */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 1s var(--ease-spring);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .hero-grid { grid-template-columns: 1fr; text-align: center; }
+            .hero-content { padding-right: 0; }
+            .hero-content p { margin: 0 auto 48px; }
+            .hero-buttons { justify-content: center; }
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .library-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 60px; }
+            .ibm-cards { grid-template-columns: 1fr; }
+            .hero-content h1 { font-size: 4rem; }
+            .cta-section h2 { font-size: 3.5rem; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .features-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .footer-content { flex-direction: column; gap: 40px; text-align: center; }
+            .footer-bottom { flex-direction: column; gap: 20px; text-align: center; }
+            .hero-visual { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Background Elements -->
+    <div class="ambient-bg" id="ambientBg"></div>
+
+    <!-- Navigation -->
+    <div class="nav-wrapper" id="navWrapper">
+        <nav class="navbar">
+            <a href="#" class="nav-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                Research AI
+            </a>
+            <div class="nav-links">
+                <a href="#research">Research</a>
+                <a href="#features">Features</a>
+                <a href="#technology">Technology</a>
+                <a href="#library">Library</a>
+            </div>
+            <button class="nav-btn" onclick="document.getElementById('root').scrollIntoView({behavior: 'smooth'})">Launch AI</button>
+        </nav>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-grid">
+            <div class="hero-content reveal active">
+                <h1 class="text-gradient">Navigate Research.<br>Discover Knowledge.</h1>
+                <p>Research AI helps researchers discover papers, summarize research, generate literature reviews, identify research gaps and accelerate innovation using IBM watsonx Orchestrate and IBM Granite Models.</p>
+                <div class="hero-buttons">
+                    <button class="btn-large btn-primary" onclick="document.getElementById('root').scrollIntoView({behavior: 'smooth'})">
+                        Launch Research AI
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                    <a href="#library" class="btn-large btn-outline">Explore Research</a>
+                </div>
+            </div>
+            
+            <div class="hero-visual reveal active" style="transition-delay: 0.2s;">
+                <!-- Floating Info Cards -->
+                <div class="floating-card fc-1">
+                    <div class="fc-value text-gradient-blue">12.8M+</div>
+                    <div class="fc-label">Research Papers</div>
+                </div>
+                <div class="floating-card fc-2">
+                    <div class="fc-value text-gradient-blue">99.2%</div>
+                    <div class="fc-label">Context Accuracy</div>
+                </div>
+                <div class="floating-card fc-3">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ibm-blue)" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                        <span class="fc-label">Powered by IBM Granite</span>
+                    </div>
+                </div>
+
+                <!-- Knowledge Core -->
+                <div class="knowledge-core">
+                    <div class="core-center">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    </div>
+                    
+                    <div class="orbit-ring orbit-1">
+                        <div class="orbit-item item-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--ibm-blue)" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+                        <div class="orbit-item item-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg></div>
+                        <div class="orbit-item item-3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg></div>
+                    </div>
+                    
+                    <div class="orbit-ring orbit-2">
+                        <div class="orbit-item item-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+                        <div class="orbit-item item-2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
+                        <div class="orbit-item item-3"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg></div>
+                    </div>
+
+                    <div class="orbit-ring orbit-3">
+                        <div class="orbit-item item-1">Literature Reviews</div>
+                        <div class="orbit-item item-2">Research Gaps</div>
+                        <div class="orbit-item item-3">RAG Enabled</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Digital Research Ecosystem</h2>
+                <p>An immersive toolkit designed to elevate academic workflows, replacing hours of manual synthesis with intelligent, verifiable insights.</p>
+            </div>
+            
+            <div class="features-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card reveal">
+                    <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <h3 class="feature-title">Paper Summarization</h3>
+                    <p class="feature-desc">Instantly distill complex research papers into digestible, high-fidelity summaries highlighting methodologies and core findings.</p>
+                </div>
+                
+                <!-- Feature 2 -->
+                <div class="feature-card reveal" style="transition-delay: 0.1s">
+                    <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    <h3 class="feature-title">Literature Reviews</h3>
+                    <p class="feature-desc">Automatically generate comprehensive, cited literature reviews that compare multiple sources and identify overarching academic trends.</p>
+                </div>
+                
+                <!-- Feature 3 -->
+                <div class="feature-card reveal" style="transition-delay: 0.2s">
+                    <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><line x1="21.17" y1="8" x2="12" y2="8"></line><line x1="3.95" y1="6.06" x2="8.54" y2="14"></line><line x1="10.88" y1="21.94" x2="15.46" y2="14"></line></svg>
+                    <h3 class="feature-title">Research Gap Analysis</h3>
+                    <p class="feature-desc">Leverage AI to scan existing literature, pinpointing unexplored territories and formulating novel research hypotheses.</p>
+                </div>
+                
+                <!-- Feature 4 -->
+                <div class="feature-card reveal">
+                    <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+                    <h3 class="feature-title">Methodology Comparison</h3>
+                    <p class="feature-desc">Side-by-side analysis of experimental setups across publications to determine optimal approaches for your domain.</p>
+                </div>
+                
+                <!-- Feature 5 -->
+                <div class="feature-card reveal" style="transition-delay: 0.1s">
+                    <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M13 6h3a2 2 0 0 1 2 2v7"></path><line x1="6" y1="9" x2="6" y2="21"></line></svg>
+                    <h3 class="feature-title">Knowledge Discovery</h3>
+                    <p class="feature-desc">Navigate complex, multi-dimensional citation graphs to uncover hidden connections between distinct scientific domains.</p>
+                </div>
+                
+                <!-- Feature 6 -->
+                <div class="feature-card reveal" style="transition-delay: 0.2s">
+                    <svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                    <h3 class="feature-title">AI Research Assistant</h3>
+                    <p class="feature-desc">A persistent, context-aware digital partner available 24/7 to answer domain-specific questions with academic rigor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Architecture -->
+    <section class="tech-section" id="technology">
+        <div class="container">
+            <div class="section-header reveal" style="margin: 0 auto 60px; text-align: center;">
+                <h2>Enterprise Architecture</h2>
+                <p>Powered by the world's most trusted AI infrastructure.</p>
+            </div>
+            
+            <div class="architecture-container reveal">
+                <div class="arch-node">
+                    <div class="arch-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
+                    <div class="arch-text">
+                        <h3>User</h3>
+                        <p>Research Inquiry & Document Upload</p>
+                    </div>
+                </div>
+                <div class="arch-connector"></div>
+                
+                <div class="arch-node ibm-node">
+                    <div class="arch-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
+                    <div class="arch-text">
+                        <h3>IBM watsonx Orchestrate</h3>
+                        <p>Enterprise Workflow Automation Engine</p>
+                    </div>
+                </div>
+                <div class="arch-connector"></div>
+                
+                <div class="arch-node">
+                    <div class="arch-icon" style="color: var(--ibm-blue)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>
+                    <div class="arch-text">
+                        <h3>IBM Granite Models</h3>
+                        <p>Purpose-built Foundation LLMs for Reasoning</p>
+                    </div>
+                </div>
+                <div class="arch-connector"></div>
+                
+                <div class="arch-node">
+                    <div class="arch-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></div>
+                    <div class="arch-text">
+                        <h3>Retrieval-Augmented Generation (RAG)</h3>
+                        <p>Real-time Fact Grounding Pipeline</p>
+                    </div>
+                </div>
+                <div class="arch-connector"></div>
+                
+                <div class="arch-node">
+                    <div class="arch-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
+                    <div class="arch-text">
+                        <h3>Scientific Knowledge Base</h3>
+                        <p>Millions of Peer-Reviewed Publications</p>
+                    </div>
+                </div>
+                <div class="arch-connector"></div>
+                
+                <div class="arch-node" style="background: linear-gradient(135deg, var(--ibm-blue), #001d6c); color: white; border: none;">
+                    <div class="arch-icon" style="color: white"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></div>
+                    <div class="arch-text">
+                        <h3 style="color: white">Research AI</h3>
+                        <p style="color: rgba(255,255,255,0.8)">Synthesized Academic Insight Delivery</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Library -->
+    <section id="library">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Research Library</h2>
+                <p>Explore a universe of curated, high-impact papers across every major scientific domain, indexed and ready for deep analysis.</p>
+            </div>
+            
+            <div class="library-grid">
+                <div class="paper-card reveal">
+                    <div class="paper-meta">
+                        <span class="tag">Artificial Intelligence</span>
+                        <span>2017</span>
+                    </div>
+                    <h3 class="paper-title">Attention Is All You Need</h3>
+                    <p class="paper-authors">Ashish Vaswani, Noam Shazeer, Niki Parmar, et al.</p>
+                    <p class="paper-abstract">The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder. We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence entirely.</p>
+                    <div class="paper-footer">
+                        <span>100K+ Citations</span>
+                        <a href="#" style="color: var(--ibm-blue); text-decoration: none; display: flex; align-items: center; gap: 4px;">Read <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </div>
+                </div>
+
+                <div class="paper-card reveal" style="transition-delay: 0.1s">
+                    <div class="paper-meta">
+                        <span class="tag" style="background: rgba(0,0,0,0.05); color: #000;">Quantum Computing</span>
+                        <span>2019</span>
+                    </div>
+                    <h3 class="paper-title">Quantum Supremacy Using a Programmable Superconducting Processor</h3>
+                    <p class="paper-authors">Frank Arute, Kunal Arya, Ryan Babbush, et al.</p>
+                    <p class="paper-abstract">The promise of quantum computers is that certain computational tasks might be executed exponentially faster on a quantum processor than on a classical processor. We present a programmable superconducting quantum processor and report the demonstration of quantum supremacy.</p>
+                    <div class="paper-footer">
+                        <span>8.5K+ Citations</span>
+                        <a href="#" style="color: var(--ibm-blue); text-decoration: none; display: flex; align-items: center; gap: 4px;">Read <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-section">
+        <div class="container reveal">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h3 class="counter" data-target="10">0</h3>
+                    <p>Million+ Research Papers</p>
+                </div>
+                <div class="stat-item">
+                    <h3 class="counter" data-target="500">0</h3>
+                    <p>Research Topics</p>
+                </div>
+                <div class="stat-item">
+                    <h3><span class="counter" data-target="99">0</span>%</h3>
+                    <p>Context Accuracy</p>
+                </div>
+                <div class="stat-item">
+                    <h3>24/7</h3>
+                    <p>Enterprise Availability</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IBM Section -->
+    <section class="ibm-section">
+        <div class="container">
+            <div class="section-header reveal">
+                <h2>Built on IBM</h2>
+                <p>Enterprise-grade security, scalability, and responsible AI practices engineered into every layer of the Research architecture.</p>
+            </div>
+            
+            <div class="ibm-cards">
+                <div class="ibm-card reveal">
+                    <h4>IBM watsonx Orchestrate</h4>
+                    <p>Seamlessly integrates APIs, enterprise data, and LLMs into a unified conversational experience.</p>
+                </div>
+                <div class="ibm-card reveal" style="transition-delay: 0.1s">
+                    <h4>IBM Granite Models</h4>
+                    <p>Highly performant, decoder-only models trained specifically for enterprise reasoning and code tasks.</p>
+                </div>
+                <div class="ibm-card reveal" style="transition-delay: 0.2s">
+                    <h4>Responsible AI</h4>
+                    <p>Governed by strict IBM data privacy protocols ensuring research IP is never used for training without consent.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <div class="container reveal">
+            <h2 class="text-gradient">Ready to navigate the future of research?</h2>
+            <button class="btn-large btn-primary" onclick="document.getElementById('root').scrollIntoView({behavior: 'smooth'})" style="padding: 24px 48px; font-size: 1.25rem;">
+                Launch Research AI
+            </button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="#" class="nav-logo" style="font-size: 1.5rem;">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    Research AI
+                </a>
+                <div class="nav-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">IBM Partnership</a>
+                    <a href="#">Contact</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Research AI. All rights reserved.</p>
+                <p>Designed for the IBM Hackathon.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Navbar scroll effect
+        let lastScroll = 0;
+        const navWrapper = document.getElementById('navWrapper');
+        
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > 100 && currentScroll > lastScroll) {
+                navWrapper.classList.add('hide');
+            } else {
+                navWrapper.classList.remove('hide');
+            }
+            lastScroll = currentScroll;
+        });
+
+        // Ambient Background Particles
+        const ambientBg = document.getElementById('ambientBg');
+        const symbols = ['∫', '∑', '∆', 'π', 'Ω', 'μ', 'λ', '∞', '∇', 'E=mc²', 'f(x)'];
+        
+        for (let i = 0; i < 15; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'ambient-particle';
+            particle.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+            particle.style.left = `${Math.random() * 100}vw`;
+            particle.style.animationDuration = `${40 + Math.random() * 40}s`;
+            particle.style.animationDelay = `-${Math.random() * 40}s`;
+            ambientBg.appendChild(particle);
+        }
+
+        // Intersection Observer for Reveal animations
+        const revealElements = document.querySelectorAll('.reveal');
+        const observerOptions = { root: null, rootMargin: '0px', threshold: 0.15 };
+        
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        revealElements.forEach(el => observer.observe(el));
+
+        // Counters Animation
+        const counters = document.querySelectorAll('.counter');
+        const counterObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = +counter.getAttribute('data-target');
+                    const duration = 2000;
+                    const stepTime = Math.abs(Math.floor(duration / target));
+                    let current = 0;
+                    
+                    const timer = setInterval(() => {
+                        current += Math.ceil(target / 100);
+                        if (current >= target) {
+                            counter.innerText = target;
+                            clearInterval(timer);
+                        } else {
+                            counter.innerText = current;
+                        }
+                    }, stepTime);
+                    obs.unobserve(counter);
+                }
+            });
+        }, observerOptions);
+
+        counters.forEach(counter => counterObserver.observe(counter));
+    </script>
+
+    <!-- VERY IMPORTANT REQUIRED CONTAINER & SCRIPT FOR IBM WATSONX ORCHESTRATE -->
+    <div id="root"></div>
+    <script>
+      window.wxOConfiguration = {
+        orchestrationID: "459039f4888341d887e0e2f3c31a0f58_43b79548-2474-46a1-b586-6dfc08b1e39c",
+        hostURL: "https://au-syd.watson-orchestrate.cloud.ibm.com",
+        rootElementID: "root",
+        deploymentPlatform: "ibmcloud",
+        crn: "crn:v1:bluemix:public:watsonx-orchestrate:au-syd:a/459039f4888341d887e0e2f3c31a0f58:43b79548-2474-46a1-b586-6dfc08b1e39c::",
+        chatOptions: {
+            agentId: "95a876ef-46fd-432b-a49f-92989a2c351b",
+        }
+      };
+      setTimeout(function () {
+        const script = document.createElement('script');
+        script.src = `${window.wxOConfiguration.hostURL}/wxochat/wxoLoader.js?embed=true`;
+        script.addEventListener('load', function () {
+            wxoLoader.init();
+        });
+        document.head.appendChild(script);
+      }, 0);
+    </script>
+</body>
+</html>
